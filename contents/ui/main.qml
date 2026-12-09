@@ -7,7 +7,7 @@ SceneEffect {
     ShortcutHandler {
         name: "ToggleWindowIndexGrid"
         text: "Toggle Window Index Grid"
-        sequence: "Meta+Shift+W"
+        sequence: "Meta+W"
         onActivated: effect.visible = !effect.visible
     }
 
@@ -18,31 +18,18 @@ SceneEffect {
             id: allWindows
         }
 
-        property var normalWindows: {
-            var list = [];
-            for (var i = 0; i < allWindows.rowCount(); i++) {
-                var w = allWindows.data(allWindows.index(i, 0));
-                if (w && w.normalWindow) {
-                    list.push(w);
-                }
-            }
-            return list;
-        }
+        WindowFilterModel {
+            id: normalWindows
+            windowModel: allWindows
 
-        // Refresh list whenever effect opens or windows change
-        Connections {
-            target: effect
-            function onVisibleChanged() {
-                if (!effect.visible) return;
-                var list = [];
-                for (var i = 0; i < allWindows.rowCount(); i++) {
-                    var w = allWindows.data(allWindows.index(i, 0));
-                    if (w && w.normalWindow) {
-                        list.push(w);
-                    }
-                }
-                normalWindows = list;
-            }
+            // Filter only normal application windows (excludes panels, desktop, dialogs, etc.)
+            windowType: WindowFilterModel.Normal
+
+            // Optional built-in filters (uncomment as needed):
+            // desktop: Workspace.currentDesktop
+            // screen: SceneView.screen
+            // activity: Workspace.currentActivity
+            // filterOutMinimized: true
         }
 
         readonly property string hintkeys: "asdfghjkl;"
@@ -56,65 +43,63 @@ SceneEffect {
             model: normalWindows
             focus: true
 
+            delegate: Item {
+                id: delegateRoot
+                width: grid.cellWidth
+                height: grid.cellHeight
+                required property var window
+                required property int index
+
+                WindowThumbnail {
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    client: delegateRoot.window
+                }
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: indexText.implicitWidth + 24
+                    height: indexText.implicitHeight + 12
+                    radius: 6
+                    color: "#dd000000"
+                    border.color: "white"
+                    border.width: 1
+
+                    Text {
+                        id: indexText
+                        anchors.centerIn: parent
+                        text: delegateRoot.index < hintkeys.length ? hintkeys[delegateRoot.index] : ""
+                        color: "white"
+                        font.pixelSize: 28
+                        font.bold: true
+                    }
+                }
+
+                TapHandler {
+                    onTapped: {
+                        Workspace.activeWindow = delegateRoot.window
+                        effect.visible = false
+                    }
+                }
+            }
+
             Keys.onEscapePressed: effect.visible = false
             Keys.onPressed: (event) => {
                 if (!event.text) return;
                 let targetIndex = hintkeys.indexOf(event.text.toLowerCase());
+
                 if (targetIndex !== -1 && targetIndex < grid.count) {
                     grid.currentIndex = targetIndex;
                     event.accepted = true;
-                    Workspace.activeWindow = normalWindows[targetIndex];
+
+                    // Retrieve the KWin::Window directly from the C++ model
+                    let modelIndex = normalWindows.index(targetIndex, 0);
+                    Workspace.activeWindow = normalWindows.data(modelIndex, Qt.DisplayRole);
+
                     effect.visible = false;
                 }
             }
 
-
-            delegate: Item {
-                width: grid.cellWidth
-                height: grid.cellHeight
-
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    color: "#2b2b2b"
-                    border.color: "#555555"
-                    border.width: 1
-                    radius: 6
-
-                    WindowThumbnail {
-                        anchors.fill: parent
-                        anchors.margins: 8
-                        client: modelData
-                    }
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: indexText.implicitWidth + 24
-                        height: indexText.implicitHeight + 12
-                        radius: 6
-                        color: "#dd000000"
-                        border.color: "#ffffff"
-                        border.width: 1
-
-                        Text {
-                            id: indexText
-                            anchors.centerIn: parent
-                            text: hintkeys[index]
-                            color: "white"
-                            font.pixelSize: 28
-                            font.bold: true
-                        }
-                    }
-
-                    TapHandler {
-                        onTapped: {
-                            Workspace.activeWindow = modelData
-                            effect.visible = false
-                        }
-                    }
-                }
-            }
         }
     }
 }
-

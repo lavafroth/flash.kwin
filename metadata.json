@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Himadri Bhattacharjee"
+            }
+        ],
+        "Category": "Window Management",
+        "Description": "Overview with flash.nvim jump labels",
+        "EnabledByDefault": true,
+        "Id": "flash-kwin",
+        "License": "MIT",
+        "Name": "flash.kwin"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}
