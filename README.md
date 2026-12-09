@@ -7,6 +7,8 @@ Like flash.nvim for windows in KDE. Jump to windows with a home row keypress.
 specifically org.kde.KWin documentation incredibly sparse. Review the code
 yourself before use.
 
+![a screenshot of the flash.kwin effect](./assets/screenshot.avif)
+
 ## Getting Started
 
 ```sh
