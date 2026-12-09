@@ -14,25 +14,39 @@ SceneEffect {
     delegate: Rectangle {
         color: "#cc1a1a1a"
 
-        WindowModel {
-            id: allWindows
-        }
-
         WindowFilterModel {
             id: normalWindows
-            windowModel: allWindows
+            windowModel: WindowModel {}
 
-            // Filter only normal application windows (excludes panels, desktop, dialogs, etc.)
             windowType: WindowFilterModel.Normal
-
-            // Optional built-in filters (uncomment as needed):
             // desktop: Workspace.currentDesktop
             // screen: SceneView.screen
             // activity: Workspace.currentActivity
             // filterOutMinimized: true
         }
 
-        readonly property string hintkeys: "asdfghjkl;"
+        readonly property string hintKeysVocab: "asdfghjkl;"
+
+        function hintKeys(index, max) {
+            var result = "";
+            for (; max > 0; max = Math.floor(max / 10)) {
+                var vocabIndex = index % 10;
+                result = hintKeysVocab[vocabIndex] + result;
+                index = Math.floor(index / 10);
+            }
+            return result;
+        }
+
+        function hintKeysIndex(sequence) {
+            let result = 0;
+            for (let i = 0; i < sequence.length; i++) {
+                let index = hintKeysVocab.indexOf(sequence.charAt(i));
+                if (index < 0) return index;
+                result = result * 10 + index;
+            }
+            return result;
+        }
+
 
         GridView {
             id: grid
@@ -68,7 +82,7 @@ SceneEffect {
                     Text {
                         id: indexText
                         anchors.centerIn: parent
-                        text: delegateRoot.index < hintkeys.length ? hintkeys[delegateRoot.index] : ""
+                        text: hintKeys(delegateRoot.index, grid.count)
                         color: "white"
                         font.pixelSize: 28
                         font.bold: true
@@ -84,22 +98,25 @@ SceneEffect {
             }
 
             Keys.onEscapePressed: effect.visible = false
+
+            property string sequence: ""
+            
             Keys.onPressed: (event) => {
                 if (!event.text) return;
-                let targetIndex = hintkeys.indexOf(event.text.toLowerCase());
-
-                if (targetIndex !== -1 && targetIndex < grid.count) {
-                    grid.currentIndex = targetIndex;
-                    event.accepted = true;
-
-                    // Retrieve the KWin::Window directly from the C++ model
-                    let modelIndex = normalWindows.index(targetIndex, 0);
-                    Workspace.activeWindow = normalWindows.data(modelIndex, Qt.DisplayRole);
-
-                    effect.visible = false;
+                grid.sequence += event.text;
+                if (sequence.length != Math.floor(Math.log10(grid.count)) + 1) return;
+                let targetIndex = hintKeysIndex(grid.sequence.toLowerCase());
+                if (targetIndex < 0 || targetIndex < grid.count) {
+                    // clear the accepted sequence for the user to retry
+                    sequence = "";
                 }
-            }
 
+                // Retrieve the KWin::Window directly from the C++ model
+                let modelIndex = normalWindows.index(targetIndex, 0);
+                event.accepted = true;
+                Workspace.activeWindow = normalWindows.data(modelIndex, Qt.DisplayRole);
+                effect.visible = false;
+            }
         }
     }
 }
