@@ -55,8 +55,11 @@ SceneEffect {
             id: grid
             anchors.fill: parent
             anchors.margins: 24
-            cellWidth: Math.floor(width / Math.max(1, Math.ceil(Math.sqrt(count))))
-            cellHeight: Math.floor(height / Math.max(1, Math.ceil(count / Math.max(1, Math.ceil(Math.sqrt(count))))))
+
+            property int rows: Math.max(1, Math.ceil(Math.sqrt(count)))
+
+            cellWidth: Math.floor(width / rows)
+            cellHeight: Math.floor(height / Math.max(1, Math.ceil(count / rows)))
             model: normalWindows
             focus: true
 
