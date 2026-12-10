@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.kwin
+import org.kde.kirigami as Kirigami
 
 SceneEffect {
     id: effect
@@ -12,12 +13,11 @@ SceneEffect {
     }
 
     delegate: Rectangle {
-        color: "#cc1a1a1a"
+        color: Kirigami.Theme.backgroundColor
 
         WindowFilterModel {
             id: normalWindows
             windowModel: WindowModel {}
-
             windowType: WindowFilterModel.Normal
             // desktop: Workspace.currentDesktop
             // screen: SceneView.screen
@@ -28,10 +28,9 @@ SceneEffect {
         readonly property string hintKeysVocab: "asdfghjkl;"
 
         function hintKeys(index, max) {
-            var result = "";
+            let result = "";
             for (; max > 0; max = Math.floor(max / 10)) {
-                var vocabIndex = index % 10;
-                result = hintKeysVocab[vocabIndex] + result;
+                result = hintKeysVocab[index % 10] + result;
                 index = Math.floor(index / 10);
             }
             return result;
@@ -58,40 +57,36 @@ SceneEffect {
             focus: true
 
             delegate: Item {
-                id: delegateRoot
                 width: grid.cellWidth
                 height: grid.cellHeight
-                required property var window
-                required property int index
 
                 WindowThumbnail {
                     anchors.fill: parent
                     anchors.margins: 8
-                    client: delegateRoot.window
+                    client: window
                 }
 
                 Rectangle {
                     anchors.centerIn: parent
                     width: indexText.implicitWidth + 24
-                    height: indexText.implicitHeight + 12
+                    height: indexText.implicitHeight + 6
                     radius: 6
-                    color: "#dd000000"
-                    border.color: "white"
-                    border.width: 1
+                    color: Kirigami.Theme.backgroundColor
+                    border.color: Kirigami.Theme.focusColor
+                    border.width: 2
 
                     Text {
                         id: indexText
                         anchors.centerIn: parent
-                        text: hintKeys(delegateRoot.index, grid.count)
-                        color: "white"
+                        text: hintKeys(index, grid.count)
+                        color: Kirigami.Theme.textColor
                         font.pixelSize: 28
-                        font.bold: true
                     }
                 }
 
                 TapHandler {
                     onTapped: {
-                        Workspace.activeWindow = delegateRoot.window
+                        Workspace.activeWindow = window
                         effect.visible = false
                     }
                 }
@@ -101,7 +96,7 @@ SceneEffect {
 
             property string sequence: ""
             
-            Keys.onPressed: (event) => {
+            Keys.onPressed: function (event) {
                 if (!event.text) return;
                 grid.sequence += event.text;
                 if (sequence.length !== Math.floor(Math.log10(grid.count)) + 1) return;
