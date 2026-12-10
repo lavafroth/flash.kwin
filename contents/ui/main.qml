@@ -13,7 +13,11 @@ SceneEffect {
     }
 
     delegate: Rectangle {
-        color: Kirigami.Theme.backgroundColor
+        DesktopBackground {
+            id: wallpaperRect
+            outputName: SceneView.screen.name
+            activity: Workspace.currentActivity
+        }
 
         WindowFilterModel {
             id: normalWindows
