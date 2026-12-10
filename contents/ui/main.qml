@@ -104,9 +104,9 @@ SceneEffect {
             Keys.onPressed: (event) => {
                 if (!event.text) return;
                 grid.sequence += event.text;
-                if (sequence.length != Math.floor(Math.log10(grid.count)) + 1) return;
+                if (sequence.length !== Math.floor(Math.log10(grid.count)) + 1) return;
                 let targetIndex = hintKeysIndex(grid.sequence.toLowerCase());
-                if (targetIndex < 0 || targetIndex < grid.count) {
+                if (targetIndex < 0 || targetIndex >= grid.count) {
                     // clear the accepted sequence for the user to retry
                     sequence = "";
                 }
